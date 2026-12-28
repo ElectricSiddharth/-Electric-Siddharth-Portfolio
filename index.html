@@ -35,9 +35,36 @@
     @media(max-width:680px){.wrap{width:min(100% - 30px,1120px)}.nav{min-height:64px}.menu-toggle{display:block}.nav-cta{display:none}.navlinks{display:none;position:absolute;top:64px;left:0;right:0;padding:18px 22px 22px;background:rgba(8,11,24,.98);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 0;border-bottom:1px solid var(--line)}.hero{padding:55px 0 45px}h1{letter-spacing:-2.4px}.lead{font-size:15px}.grid,.pricing{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:10px}.process{grid-template-columns:1fr 1fr}.github-box,.contact-box{padding:24px}section{padding:54px 0}.statgrid{gap:6px}.stat{padding:9px}.stat b{font-size:15px}}
     @media(max-width:380px){.process{grid-template-columns:1fr}.project-meta{align-items:flex-start;flex-direction:column}.actions .btn{width:100%}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  
+    /* Cosmic ambience: layered nebulae, a softly rotating black hole and starfield. */
+    .cosmos-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse at 18% 18%,rgba(49,91,190,.16),transparent 36%),radial-gradient(ellipse at 82% 64%,rgba(117,54,173,.13),transparent 34%)}
+    #cosmic-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+    .nebula{position:absolute;width:48vw;height:48vw;max-width:680px;max-height:680px;border-radius:50%;filter:blur(85px);opacity:.12;mix-blend-mode:screen;animation:nebula-drift 28s ease-in-out infinite alternate}
+    .nebula.one{left:-18vw;top:8vh;background:radial-gradient(circle,#2879ff,transparent 68%)}
+    .nebula.two{right:-18vw;top:42vh;background:radial-gradient(circle,#a44dff,transparent 68%);animation-delay:-12s}
+    .nebula.three{left:30vw;bottom:-38vw;background:radial-gradient(circle,#16b9d0,transparent 68%);animation-delay:-7s}
+    .black-hole{position:absolute;width:clamp(230px,35vw,470px);aspect-ratio:1;right:-9vw;top:17vh;opacity:.62;filter:drop-shadow(0 0 36px rgba(127,101,255,.22));animation:hole-float 13s ease-in-out infinite}
+    .black-hole:before{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 38% 35%,#02030a 0 45%,#000 68%);box-shadow:0 0 22px 8px rgba(0,0,0,.95),0 0 55px 16px rgba(0,0,0,.72);z-index:2}
+    .black-hole:after{content:"";position:absolute;inset:23% 4%;border-radius:50%;border:15px solid transparent;border-top-color:rgba(105,211,255,.88);border-bottom-color:rgba(176,104,255,.82);transform:rotate(-24deg);filter:blur(5px);box-shadow:0 -8px 22px rgba(91,179,255,.48),0 9px 26px rgba(169,92,255,.38);animation:disk-spin 9s linear infinite}
+    .black-hole .lensing-ring{position:absolute;inset:17% 0;border:2px solid rgba(164,194,255,.42);border-left-color:rgba(104,216,255,.8);border-right-color:rgba(176,117,255,.8);border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 24px rgba(121,142,255,.28),inset 0 0 20px rgba(119,149,255,.18);animation:disk-spin 18s linear infinite reverse}
+    .black-hole .core-glow{position:absolute;inset:38%;border-radius:50%;background:#000;z-index:3;box-shadow:0 0 0 5px rgba(0,0,0,.55),0 0 34px 12px rgba(0,0,0,.9)}
+    header,main,footer{position:relative;z-index:1}
+    .profile-card,.card,.price-card,.github-box,.contact-box{backdrop-filter:blur(8px)}
+    @keyframes disk-spin{to{transform:rotate(336deg)}}
+    @keyframes nebula-drift{from{transform:translate3d(-2vw,-2vh,0) scale(.94)}to{transform:translate3d(3vw,3vh,0) scale(1.08)}}
+    @keyframes hole-float{0%,100%{transform:translate3d(0,0,0) rotate(-3deg)}50%{transform:translate3d(-14px,18px,0) rotate(3deg)}}
+    @media(max-width:680px){.black-hole{right:-225px;top:15vh;opacity:.34;width:340px}.nebula{opacity:.08}.cosmos-layer{opacity:.9}}
+    @media(prefers-reduced-motion:reduce){.nebula,.black-hole,.black-hole:after,.black-hole .lensing-ring{animation:none!important}}
+
   </style>
 </head>
 <body>
+  <div class="cosmos-layer" aria-hidden="true">
+    <canvas id="cosmic-canvas"></canvas>
+    <div class="nebula one"></div><div class="nebula two"></div><div class="nebula three"></div>
+    <div class="black-hole"><span class="lensing-ring"></span><span class="core-glow"></span></div>
+  </div>
+  
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="wrap nav">
@@ -128,6 +155,64 @@
   <footer><div class="wrap foot"><div><strong>ELECTRIC SIDDHARTH.</strong> — Websites with purpose.</div><div>© <span id="year"></span> Electric Siddharth. All rights reserved.</div></div></footer>
   <script>
     (() => {
+
+      // Lightweight animated starfield. Pauses when hidden and respects reduced motion.
+      const cosmicCanvas = document.getElementById("cosmic-canvas");
+      const cosmicContext = cosmicCanvas && cosmicCanvas.getContext("2d", { alpha: true });
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (cosmicCanvas && cosmicContext) {
+        let width = 0, height = 0, stars = [], shootingStars = [], frame = 0, animationId = 0;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const makeStars = () => {
+          width = window.innerWidth; height = window.innerHeight;
+          cosmicCanvas.width = Math.round(width * pixelRatio);
+          cosmicCanvas.height = Math.round(height * pixelRatio);
+          cosmicContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          const count = Math.min(150, Math.max(55, Math.round(width * height / 10500)));
+          stars = Array.from({length: count}, () => ({
+            x: Math.random() * width, y: Math.random() * height,
+            radius: Math.random() * 1.35 + .25,
+            alpha: Math.random() * .52 + .18,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * .018 + .004,
+            tint: Math.random() > .78 ? "155,135,255" : "175,215,255"
+          }));
+        };
+        const drawCosmos = () => {
+          cosmicContext.clearRect(0, 0, width, height);
+          stars.forEach(star => {
+            const pulse = reducedMotion ? 1 : .72 + Math.sin(frame * star.speed + star.phase) * .28;
+            cosmicContext.beginPath();
+            cosmicContext.fillStyle = "rgba(" + star.tint + "," + star.alpha * pulse + ")";
+            cosmicContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+            cosmicContext.fill();
+          });
+          if (!reducedMotion && Math.random() < .008 && shootingStars.length < 2) {
+            shootingStars.push({x:Math.random()*width*.85,y:Math.random()*height*.42,vx:5+Math.random()*4,vy:2+Math.random()*2,life:0});
+          }
+          shootingStars = shootingStars.filter(star => star.life < 34);
+          shootingStars.forEach(star => {
+            const tailX = star.x - star.vx * 7, tailY = star.y - star.vy * 7;
+            const trail = cosmicContext.createLinearGradient(star.x,star.y,tailX,tailY);
+            trail.addColorStop(0,"rgba(210,235,255,.85)");
+            trail.addColorStop(1,"rgba(120,140,255,0)");
+            cosmicContext.strokeStyle = trail;
+            cosmicContext.lineWidth = 1.5;
+            cosmicContext.beginPath(); cosmicContext.moveTo(star.x,star.y); cosmicContext.lineTo(tailX,tailY); cosmicContext.stroke();
+            star.x += star.vx; star.y += star.vy; star.life++;
+          });
+          frame++;
+          if (!reducedMotion) animationId = window.requestAnimationFrame(drawCosmos);
+        };
+        makeStars();
+        drawCosmos();
+        window.addEventListener("resize", () => { makeStars(); if (reducedMotion) drawCosmos(); }, {passive:true});
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) window.cancelAnimationFrame(animationId);
+          else if (!reducedMotion) { window.cancelAnimationFrame(animationId); drawCosmos(); }
+        });
+      }
+
       const year = document.getElementById("year");
       if (year) year.textContent = new Date().getFullYear();
 
