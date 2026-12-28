@@ -1,23 +1,43 @@
 # ELECTRIC SIDDHARTH — Portfolio Website
 
-A responsive, static HTML portfolio website.
+A responsive, static HTML portfolio for Electric Siddharth.
 
 ## Files
-- `index.html` — complete website (HTML, CSS and JavaScript)
-- `vercel.json` — lightweight Vercel configuration
+
+- `index.html` — complete website, styles and JavaScript
+- `favicon.svg` — lightweight vector site icon
+- `vercel.json` — Vercel static-site configuration
+
+## Features
+
+- Responsive desktop and mobile layouts
+- Accessible mobile navigation and keyboard focus states
+- Services, selected projects, skills, process and indicative packages
+- GitHub profile and repository links
+- Search and social-sharing metadata
+- Contact form that prepares an email in the visitor's email app
+- Reduced-motion support
+- No package installation or build step required
+
+## Contact form behavior
+
+The contact form uses a `mailto:` link to prepare an email addressed to `electricsiddharth@gmail.com`. It does not submit data to a server or store visitor information. A backend form service would be needed for server-side submissions.
 
 ## Before publishing
-1. Open `index.html`.
-2. Find `YOUR_EMAIL@example.com`.
-3. Replace it with the email address you want customers to use.
-4. Review the listed project links and starting prices to make sure they are current and accurate.
 
-## Deploy with GitHub and Vercel
-1. Create a new GitHub repository.
-2. Upload `index.html`, `vercel.json`, and this `README.md` to the repository root.
-3. In Vercel, import the GitHub repository.
-4. Select **Other** as the framework preset if Vercel asks.
-5. Leave the build command and output directory empty/default; this is a static site.
-6. Deploy.
+1. Review the contact email and make sure it is the address you want visitors to use.
+2. Confirm the indicative package prices are still appropriate.
+3. Review the project descriptions and links to ensure they remain accurate.
+4. If the production domain changes, update the canonical URL and Open Graph URL in `index.html`.
 
-No build command or package installation is required.
+## Deploy with Vercel
+
+This repository is already structured as a static site.
+
+1. Import `ElectricSiddharth/-Electric-Siddharth-Portfolio` into Vercel, or use the existing Vercel project connected to this repository.
+2. Use the **Other** framework preset if prompted.
+3. No build command is required.
+4. The project root is the repository root.
+5. Deploy.
+
+Vercel should automatically create a new deployment when changes are pushed to the connected production branch.
